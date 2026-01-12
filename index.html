@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HWM 101 CBT Exam</title>
+  <style>
+    body {font-family: Arial, sans-serif; background: linear-gradient(to right, #e0f7fa, #ffffff); margin:0; padding:0;}
+    .container {max-width: 900px; margin: auto; padding: 20px; background: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);}
+    h1,h2{text-align:center; color:#00796b;}
+    .footer{text-align:center; margin-top:30px; font-weight:bold; color:#555;}
+    .question-card{background:#fff; padding:20px; border-radius:8px; margin-bottom:20px; box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+    .option-btn{display:block; width:100%; padding:12px; margin:8px 0; font-size:16px; border:none; border-radius:6px; cursor:pointer; transition:0.3s; text-align:left;}
+    .option-btn:hover{opacity:0.9;}
+    .green{background-color:#a5d6a7;}
+    .yellow{background-color:#fff59d;}
+    .red{background-color:#ef9a9a;}
+    #start-screen,#exam-screen,#result-screen{display:none;}
+    #timer{font-size:20px;font-weight:bold;text-align:center;margin-bottom:15px;color:#d32f2f;}
+    input[type=text]{width:80%; padding:10px; margin:15px auto; display:block; border-radius:6px; border:1px solid #ccc; font-size:16px;}
+    button{padding:12px 25px; border:none; border-radius:6px; background-color:#00796b; color:white; font-size:16px; cursor:pointer; transition:0.3s;}
+    button:hover{opacity:0.9;}
+    .correction{margin-top:10px; font-size:14px; font-style:italic;}
+  </style>
+</head>
+<body>
+  <div class="container"><div id="start-screen">
+  <h1>HWM 101 – HYDROLOGY AND WATER RESOURCES MANAGEMENT</h1>
+  <input type="text" id="candidateName" placeholder="Enter Candidate Name" required />
+  <button onclick="startExam()">Start Exam</button>
+</div>
+
+<div id="exam-screen">
+  <h2>Candidate: <span id="displayName"></span></h2>
+  <div id="timer">10:00</div>
+  <div class="question-card">
+    <div id="question-text"></div>
+    <div id="options"></div>
+  </div>
+</div>
+
+<div id="result-screen">
+  <h2>Exam Completed!</h2>
+  <div id="score"></div>
+  <div id="corrections"></div>
+  <div class="footer">Built by VICTOR ARTISTIC DESIGN</div>
+</div>
+
+  </div>  <script>
+    const questions = /* The 50 shuffled questions from your material, as previously defined */;
+
+    let shuffledQuestions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let candidate = "";
+    let timer;
+    let timeLeft = 600;
+
+    function startExam() {
+      const nameInput = document.getElementById("candidateName").value.trim();
+      if (!nameInput) { alert("Please enter your name."); return; }
+      candidate = nameInput;
+      document.getElementById("displayName").textContent = candidate;
+      document.getElementById("start-screen").style.display = "none";
+      document.getElementById("exam-screen").style.display = "block";
+      shuffledQuestions = questions.sort(() => Math.random() - 0.5).slice(0,50);
+      showQuestion();
+      timer = setInterval(updateTimer,1000);
+    }
+
+    function updateTimer() {
+      if(timeLeft <= 0){ clearInterval(timer); finishExam(); return; }
+      let minutes = Math.floor(timeLeft/60);
+      let seconds = timeLeft % 60;
+      document.getElementById("timer").textContent = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+      timeLeft--;
+    }
+
+    function showQuestion() {
+      const q = shuffledQuestions[currentQuestion];
+      document.getElementById("question-text").innerHTML = `<strong>Q${currentQuestion+1}:</strong> ${q.q}`;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt,index)=>{
+        let colorClass = index===0?"green":index===1?"yellow":"red";
+        const btn = document.createElement("button");
+        btn.className = `option-btn ${colorClass}`;
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(opt);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function selectOption(selected) {
+      if(selected === shuffledQuestions[currentQuestion].answer){ score++; }
+      currentQuestion++;
+      if(currentQuestion >= shuffledQuestions.length){ finishExam(); }
+      else{ showQuestion(); }
+    }
+
+    function finishExam(){
+      clearInterval(timer);
+      document.getElementById("exam-screen").style.display = "none";
+      document.getElementById("result-screen").style.display = "block";
+      document.getElementById("score").textContent = `Score: ${score}/${shuffledQuestions.length}`;
+      let correctionsHTML = '';
+      shuffledQuestions.forEach((q,i)=>{
+        correctionsHTML += `<p><strong>Q${i+1}:</strong> ${q.q} <br> Correct Answer: ${q.answer}</p>`;
+      });
+      document.getElementById("corrections").innerHTML = correctionsHTML;
+    }
+  </script></body>
+</html>
